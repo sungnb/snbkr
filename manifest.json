@@ -1,0 +1,17 @@
+{
+  "name": "개인기록",
+  "short_name": "개인기록",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f4f7",
+  "theme_color": "#18324a",
+  "icons": [
+    {
+      "src": "./개인기록.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
