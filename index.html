@@ -78,6 +78,40 @@ textarea {
   line-height: 1.6;
 }
 
+/* 음성 입력 */
+.content-wrap {
+  position: relative;
+}
+
+.content-wrap textarea {
+  padding-right: 58px;
+}
+
+.mic-btn {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  background: #e8f0f7;
+  color: #234563;
+  font-size: 21px;
+}
+
+.mic-btn.listening {
+  background: #d9534f;
+  color: white;
+}
+
+.mic-status {
+  font-size: 12px;
+  color: #3374A9;
+  margin-top: 6px;
+  min-height: 18px;
+}
+
 button {
   border: none;
   border-radius: 5px;
@@ -237,11 +271,26 @@ button:disabled {
       <label for="date">날짜</label>
       <input type="date" id="date" required>
 
-      <label for="content">내용</label>
-      <textarea
-        id="content"
-        placeholder="개인 연구 내용을 입력하세요."
-        required></textarea>
+     <label for="content">내용</label>
+
+<div class="content-wrap">
+
+  <textarea
+    id="content"
+    placeholder="개인 연구 내용을 입력하세요."
+    required></textarea>
+
+  <button
+    type="button"
+    id="micBtn"
+    class="mic-btn"
+    aria-label="음성 입력">
+    🎤
+  </button>
+
+</div>
+
+<div class="mic-status" id="micStatus"></div>
 
       <label for="source">출처</label>
       <select id="source" required>
@@ -305,6 +354,120 @@ let records = [];
 let editingRow = null;
 let requestRunning = false;
 
+ /* =========================================================
+   음성 입력
+========================================================= */
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+let recognition = null;
+let isListening = false;
+let speechBaseText = "";
+let speechFinalText = "";
+
+if (SpeechRecognition) {
+
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "ko-KR";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onstart = function() {
+
+    isListening = true;
+
+    document.getElementById("micBtn").classList.add("listening");
+    document.getElementById("micBtn").textContent = "⏹️";
+
+    document.getElementById("micStatus").textContent =
+      "말씀하세요. 음성 입력 중입니다.";
+
+  };
+
+  recognition.onresult = function(event) {
+
+    let interimText = "";
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+
+      const transcript = event.results[i][0].transcript;
+
+      if (event.results[i].isFinal) {
+        speechFinalText += transcript;
+      } else {
+        interimText += transcript;
+      }
+
+    }
+
+    document.getElementById("content").value =
+      speechBaseText + speechFinalText + interimText;
+
+  };
+
+  recognition.onerror = function(event) {
+
+    document.getElementById("micStatus").textContent =
+      event.error === "not-allowed"
+        ? "마이크 사용 권한을 허용해 주세요."
+        : "음성 인식 오류: " + event.error;
+
+  };
+
+  recognition.onend = function() {
+
+    isListening = false;
+
+    document.getElementById("micBtn").classList.remove("listening");
+    document.getElementById("micBtn").textContent = "🎤";
+
+    if (document.getElementById("micStatus").textContent.includes("입력 중")) {
+      document.getElementById("micStatus").textContent =
+        "음성 입력이 종료되었습니다.";
+    }
+
+  };
+
+} else {
+
+  document.getElementById("micBtn").disabled = true;
+
+  document.getElementById("micStatus").textContent =
+    "이 브라우저에서는 음성 입력을 지원하지 않습니다.";
+
+}
+
+
+document.getElementById("micBtn").addEventListener("click", function() {
+
+  if (!recognition) return;
+
+  if (isListening) {
+
+    recognition.stop();
+    return;
+
+  }
+
+  speechBaseText = document.getElementById("content").value;
+
+  speechFinalText = "";
+
+  try {
+
+    recognition.start();
+
+  } catch (error) {
+
+    document.getElementById("micStatus").textContent =
+      "음성 인식을 다시 시작해 주세요.";
+
+  }
+
+});
 
 /* =========================================================
    초기 실행
