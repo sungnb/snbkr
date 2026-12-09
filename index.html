@@ -240,6 +240,17 @@ button {
   font-size: 13px;
 }
 
+ .record-topic {
+  font-size: 16px;
+  font-weight: bold;
+  color: #234563;
+  margin: 10px 0;
+}
+
+body.dark .record-topic {
+  color: #c5d8ea;
+}
+ 
 .record-content {
   white-space: pre-wrap;
   line-height: 1.7;
@@ -635,10 +646,17 @@ body.dark .cancel-btn {
         <option value="">출처 선택</option>
       </select>
 
-      <label for="date">날짜</label>
-      <input type="date" id="date" required>
+    <label for="date">날짜</label>
+<input type="date" id="date" required>
 
-      <label for="content">내용</label>
+<label for="topic">주제</label>
+<input
+  type="text"
+  id="topic"
+  placeholder="주제를 입력하세요."
+  required>
+
+<label for="content">내용</label>
 
       <div class="content-wrap">
         <textarea
@@ -1210,20 +1228,18 @@ document.getElementById("recordForm")
 
     if (requestRunning) return;
 
-    const data = {
+  const data = {
 
-      category: document.getElementById("category").value,
-      date: document.getElementById("date").value,
-      content: document.getElementById("content").value.trim(),
-      source: document.getElementById("source").value
+  category: document.getElementById("category").value,
+  date: document.getElementById("date").value,
+  topic: document.getElementById("topic").value.trim(),
+  content: document.getElementById("content").value.trim(),
+  source: document.getElementById("source").value
 
-    };
+};
 
-    if (!data.category || !data.date ||
-        !data.content || !data.source) {
-
-      setStatus("모든 항목을 입력해 주세요.");
-      return;
+  if (!data.category || !data.date ||
+    !data.topic || !data.content || !data.source) {
 
     }
 
@@ -1367,12 +1383,13 @@ function renderSearchRecords() {
 
   const filtered = records.filter(function(item) {
 
-    return [
-      item.category,
-      item.date,
-      item.content,
-      item.source
-    ].join(" ").toLowerCase().includes(keyword);
+   return [
+  item.category,
+  item.date,
+  item.topic,
+  item.content,
+  item.source
+].join(" ").toLowerCase().includes(keyword);
 
   });
 
@@ -1419,9 +1436,13 @@ function createRecordBox(item) {
 
     </div>
 
-    <div class="record-content">
-      ${escapeHTML(item.content)}
-    </div>
+   <div class="record-topic">
+  주제 : ${escapeHTML(item.topic || "")}
+</div>
+
+<div class="record-content">
+  ${escapeHTML(item.content)}
+</div>
 
     <div class="record-source">
       출처 : ${escapeHTML(item.source)}
@@ -1490,11 +1511,14 @@ function editRecord(row) {
   document.getElementById("category").value =
     item.category;
 
-  document.getElementById("date").value =
-    item.date;
+document.getElementById("date").value =
+  item.date;
 
-  document.getElementById("content").value =
-    item.content;
+document.getElementById("topic").value =
+  item.topic || "";
+
+document.getElementById("content").value =
+  item.content;
 
   document.getElementById("source").value =
     item.source;
