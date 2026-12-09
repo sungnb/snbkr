@@ -730,6 +730,99 @@ let editingRow = null;
 let requestRunning = false;
 
  /* =========================================================
+   개인기록 설정
+========================================================= */
+
+function toggleSettings() {
+
+  document.getElementById("settingsPanel")
+    .classList.toggle("show");
+
+}
+
+
+/* 밝게 / 어둡게 */
+
+function changeTheme(mode) {
+
+  const isDark = mode === "dark";
+
+  document.body.classList.toggle("dark", isDark);
+
+  localStorage.setItem(
+    "personalRecordTheme",
+    mode
+  );
+
+  document.getElementById("lightBtn")
+    .classList.toggle("active", !isDark);
+
+  document.getElementById("darkBtn")
+    .classList.toggle("active", isDark);
+
+}
+
+
+/* 글자 크기 */
+
+let recordFontPercent = 100;
+
+function setRecordFont(percent) {
+
+  recordFontPercent = Math.max(
+    80,
+    Math.min(150, percent)
+  );
+
+  document.documentElement.style.setProperty(
+    "--record-scale",
+    recordFontPercent / 100
+  );
+
+  document.getElementById("recordFontSize")
+    .textContent = recordFontPercent + "%";
+
+  localStorage.setItem(
+    "personalRecordFont",
+    recordFontPercent
+  );
+
+}
+
+function changeRecordFont(amount) {
+
+  setRecordFont(
+    recordFontPercent + amount
+  );
+
+}
+
+
+/* 저장된 설정 불러오기 */
+
+(function() {
+
+  const savedTheme =
+    localStorage.getItem("personalRecordTheme");
+
+  const savedFont =
+    localStorage.getItem("personalRecordFont");
+
+  changeTheme(savedTheme === "dark" ? "dark" : "light");
+
+  if (savedFont !== null) {
+
+    const value = Number(savedFont);
+
+    if (Number.isFinite(value)) {
+      setRecordFont(value);
+    }
+
+  }
+
+})();
+
+ /* =========================================================
    하단 메뉴 화면 전환
 ========================================================= */
 
