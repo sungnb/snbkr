@@ -8,7 +8,7 @@
   "theme_color": "#18324a",
   "icons": [
     {
-      "src": "./개인기록.png",
+      "src": "./개인기록-192x192.png",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any"
