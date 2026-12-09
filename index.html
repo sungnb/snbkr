@@ -223,8 +223,6 @@ button:disabled {
 
 <div class="container">
 
-  <!-- 기록 입력 -->
-
   <section class="panel">
 
     <h2 id="formTitle">새 기록 작성</h2>
@@ -268,9 +266,6 @@ button:disabled {
 
   </section>
 
-
-  <!-- 최근 기록 목록 -->
-
   <section class="panel">
 
     <div class="list-title">
@@ -292,8 +287,15 @@ button:disabled {
 
 </div>
 
-
 <script>
+
+/* =========================================================
+   Apps Script 주소
+========================================================= */
+
+const API_URL =
+  "https://script.google.com/macros/s/AKfycbxXnrlufrBFHiXPBTKXZeqHwEc88pP8tEYKbRLaY91xn0UStPM_XLOEj5hmtkcg-58a/exec";
+
 
 /* =========================================================
    기본 변수
@@ -301,6 +303,7 @@ button:disabled {
 
 let records = [];
 let editingRow = null;
+let requestRunning = false;
 
 
 /* =========================================================
@@ -309,8 +312,7 @@ let editingRow = null;
 
 document.addEventListener("DOMContentLoaded", function() {
 
-  document.getElementById("date").value =
-    getToday();
+  document.getElementById("date").value = getToday();
 
   loadInitialData();
 
@@ -334,28 +336,105 @@ function getToday() {
 
 
 /* =========================================================
+   JSONP 데이터 불러오기
+========================================================= */
+
+function jsonpRequest(url) {
+
+  return new Promise(function(resolve, reject) {
+
+    const callbackName =
+      "personalRecordCallback_" +
+      Date.now() + "_" +
+      Math.random().toString(36).slice(2);
+
+    const script = document.createElement("script");
+
+    const separator = url.includes("?") ? "&" : "?";
+
+    let finished = false;
+
+    const timeout = setTimeout(function() {
+
+      finish(new Error("서버 응답 시간이 초과되었습니다."));
+
+    }, 20000);
+
+    function finish(error, data) {
+
+      if (finished) return;
+
+      finished = true;
+
+      clearTimeout(timeout);
+
+      delete window[callbackName];
+
+      script.remove();
+
+      if (error) {
+        reject(error);
+      } else {
+        resolve(data);
+      }
+
+    }
+
+    window[callbackName] = function(data) {
+      finish(null, data);
+    };
+
+    script.onerror = function() {
+      finish(new Error("서버 연결에 실패했습니다."));
+    };
+
+    script.src =
+      url +
+      separator +
+      "callback=" + encodeURIComponent(callbackName) +
+      "&_=" + Date.now();
+
+    document.body.appendChild(script);
+
+  });
+
+}
+
+
+/* =========================================================
    초기 데이터 불러오기
 ========================================================= */
 
-function loadInitialData() {
+async function loadInitialData() {
 
   setStatus("데이터를 불러오는 중입니다.");
 
-  google.script.run
-    .withSuccessHandler(function(data) {
+  try {
 
-      fillSelect("category", data.categories);
-      fillSelect("source", data.sources);
+    const data = await jsonpRequest(API_URL);
 
-      records = data.records || [];
+    if (!data || !Array.isArray(data.categories) ||
+        !Array.isArray(data.sources)) {
+      throw new Error("서버 데이터 형식이 올바르지 않습니다.");
+    }
 
-      renderRecords();
+    fillSelect("category", data.categories);
+    fillSelect("source", data.sources);
 
-      setStatus("");
+    records = data.records || [];
 
-    })
-    .withFailureHandler(showError)
-    .getInitialData();
+    renderRecords();
+
+    setStatus("");
+
+  } catch (error) {
+
+    showError(error);
+
+    document.getElementById("recordList").innerHTML =
+      '<div class="empty">데이터를 불러오지 못했습니다.</div>';
+
+  }
 
 }
 
@@ -371,7 +450,9 @@ function fillSelect(id, items) {
   select.innerHTML = "";
 
   const first = document.createElement("option");
+
   first.value = "";
+
   first.textContent =
     id === "category" ? "구분 선택" : "출처 선택";
 
@@ -392,13 +473,38 @@ function fillSelect(id, items) {
 
 
 /* =========================================================
-   기록 저장 및 수정
+   POST 요청
+========================================================= */
+
+async function postData(data) {
+
+  await fetch(API_URL, {
+
+    method: "POST",
+
+    mode: "no-cors",
+
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8"
+    },
+
+    body: JSON.stringify(data)
+
+  });
+
+}
+
+
+/* =========================================================
+   저장 및 수정
 ========================================================= */
 
 document.getElementById("recordForm")
-  .addEventListener("submit", function(event) {
+  .addEventListener("submit", async function(event) {
 
     event.preventDefault();
+
+    if (requestRunning) return;
 
     const data = {
 
@@ -409,56 +515,91 @@ document.getElementById("recordForm")
 
     };
 
-    if (!data.content) {
-      setStatus("내용을 입력해 주세요.");
+    if (!data.category || !data.date ||
+        !data.content || !data.source) {
+
+      setStatus("모든 항목을 입력해 주세요.");
       return;
+
     }
 
-    const button = document.getElementById("saveBtn");
+    const wasEditing = editingRow !== null;
 
-    button.disabled = true;
-    button.textContent = "저장 중...";
-
-    const runner = google.script.run
-      .withSuccessHandler(function(result) {
-
-        records = result.records || [];
-
-        renderRecords();
-
-        resetForm();
-
-        setStatus(
-          editingRow === null
-            ? "저장되었습니다."
-            : "수정되었습니다."
-        );
-
-        button.disabled = false;
-        button.textContent = "저장하기";
-
-      })
-      .withFailureHandler(function(error) {
-
-        showError(error);
-
-        button.disabled = false;
-        button.textContent = "저장하기";
-
-      });
-
-    if (editingRow !== null) {
-
+    if (wasEditing) {
+      data.action = "update";
       data.row = editingRow;
-      runner.updateRecord(data);
-
     } else {
-
-      runner.saveRecord(data);
-
+      data.action = "save";
     }
+
+    await sendRecord(data, wasEditing);
 
   });
+
+
+/* =========================================================
+   저장 / 수정 실행
+========================================================= */
+
+async function sendRecord(data, wasEditing) {
+
+  requestRunning = true;
+
+  const button = document.getElementById("saveBtn");
+
+  button.disabled = true;
+  button.textContent = "저장 중...";
+
+  setStatus("서버에 저장하는 중입니다.");
+
+  try {
+
+    await postData(data);
+
+    await wait(1200);
+
+    const result = await jsonpRequest(API_URL);
+
+    records = result.records || [];
+
+    renderRecords();
+
+    resetForm();
+
+    setStatus(
+      wasEditing
+        ? "수정 요청을 완료했습니다."
+        : "저장 요청을 완료했습니다."
+    );
+
+  } catch (error) {
+
+    showError(error);
+
+  } finally {
+
+    requestRunning = false;
+
+    button.disabled = false;
+
+    button.textContent = "저장하기";
+
+  }
+
+}
+
+
+/* =========================================================
+   잠시 기다리기
+========================================================= */
+
+function wait(ms) {
+
+  return new Promise(function(resolve) {
+    setTimeout(resolve, ms);
+  });
+
+}
 
 
 /* =========================================================
@@ -529,12 +670,12 @@ function renderRecords() {
       <div class="record-buttons">
 
         <button class="edit-btn"
-          onclick="editRecord(${item.row})">
+          onclick="editRecord(${Number(item.row)})">
           수정
         </button>
 
         <button class="delete-btn"
-          onclick="removeRecord(${item.row})">
+          onclick="removeRecord(${Number(item.row)})">
           삭제
         </button>
 
@@ -563,7 +704,6 @@ function escapeHTML(value) {
       ">": "&gt;",
       '"': "&quot;",
       "'": "&#39;"
-
     }[char];
 
   });
@@ -572,13 +712,13 @@ function escapeHTML(value) {
 
 
 /* =========================================================
-   기록 수정
+   기록 수정 화면
 ========================================================= */
 
 function editRecord(row) {
 
   const item = records.find(function(record) {
-    return record.row === row;
+    return Number(record.row) === Number(row);
   });
 
   if (!item) return;
@@ -637,8 +777,7 @@ function resetForm() {
 
   document.getElementById("recordForm").reset();
 
-  document.getElementById("date").value =
-    getToday();
+  document.getElementById("date").value = getToday();
 
   document.getElementById("formTitle").textContent =
     "새 기록 작성";
@@ -656,28 +795,50 @@ function resetForm() {
    기록 삭제
 ========================================================= */
 
-function removeRecord(row) {
+async function removeRecord(row) {
+
+  if (requestRunning) return;
 
   if (!confirm("이 개인기록을 삭제하시겠습니까?")) {
     return;
   }
 
-  google.script.run
-    .withSuccessHandler(function(result) {
+  requestRunning = true;
 
-      records = result.records || [];
+  setStatus("삭제 요청 중입니다.");
 
-      renderRecords();
+  try {
 
-      if (editingRow === row) {
-        resetForm();
-      }
+    await postData({
 
-      setStatus("삭제되었습니다.");
+      action: "delete",
+      row: row
 
-    })
-    .withFailureHandler(showError)
-    .deleteRecord(row);
+    });
+
+    await wait(1200);
+
+    const result = await jsonpRequest(API_URL);
+
+    records = result.records || [];
+
+    renderRecords();
+
+    if (Number(editingRow) === Number(row)) {
+      resetForm();
+    }
+
+    setStatus("삭제 요청을 완료했습니다.");
+
+  } catch (error) {
+
+    showError(error);
+
+  } finally {
+
+    requestRunning = false;
+
+  }
 
 }
 
