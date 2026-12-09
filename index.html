@@ -315,12 +315,267 @@ body {
     padding: 15px;
   }
 }
+
+/* =========================
+   상단 고정 헤더
+========================= */
+
+:root {
+  --record-scale: 1;
+}
+
+.record-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2000;
+
+  background: #18324a;
+  color: white;
+
+  padding: 10px 14px;
+
+  box-shadow: 0 3px 12px rgba(0,0,0,.2);
+}
+
+.record-header-inner {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 42px;
+}
+
+.record-title {
+  font-size: 21px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.record-settings {
+  position: absolute;
+  right: 0;
+
+  width: 42px;
+  height: 42px;
+
+  padding: 0;
+  border-radius: 12px;
+
+  background: #234563;
+  color: white;
+
+  font-size: 25px;
+}
+
+/* =========================
+   설정 창
+========================= */
+
+.record-settings-panel {
+  display: none;
+
+  position: absolute;
+  top: 52px;
+  right: 0;
+
+  width: 235px;
+  padding: 12px;
+
+  z-index: 2100;
+
+  background: #20242d;
+  border: 1px solid #3a404b;
+  border-radius: 16px;
+
+  box-shadow: 0 14px 35px rgba(0,0,0,.4);
+}
+
+.record-settings-panel.show {
+  display: block;
+}
+
+.record-theme-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.record-theme-btn,
+.record-font-btn,
+.record-font-size {
+  height: 42px;
+  border: 1px solid #363c47;
+  border-radius: 11px;
+  background: #171b22;
+  color: white;
+  font-weight: bold;
+}
+
+.record-theme-btn {
+  font-size: 14px;
+}
+
+.record-theme-btn.active {
+  border-color: #8d7cf5;
+  background: #302b50;
+}
+
+.record-font-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  gap: 8px;
+}
+
+.record-font-btn {
+  font-size: 22px;
+}
+
+.record-font-size {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+/* =========================
+   본문 글자 크기
+========================= */
+
+.container {
+  zoom: var(--record-scale);
+}
+
+/* =========================
+   어둡게 모드
+========================= */
+
+body.dark {
+  background: #0f1115;
+  color: #f2f4f7;
+}
+
+body.dark .panel {
+  background: #1b1f27;
+  color: #f2f4f7;
+}
+
+body.dark h2 {
+  color: #f2f4f7;
+}
+
+body.dark input,
+body.dark select,
+body.dark textarea {
+  background: #20252e;
+  color: #f2f4f7;
+  border-color: #3a404b;
+}
+
+body.dark .record {
+  background: #1b1f27;
+  border-color: #303641;
+}
+
+body.dark .record-content {
+  color: #f2f4f7;
+}
+
+body.dark .record-date,
+body.dark .record-source {
+  color: #aeb5c0;
+}
+
+body.dark .count {
+  color: #aeb5c0;
+}
+
+body.dark .bottom-nav {
+  background: #151821;
+  border-color: #303641;
+}
+
+body.dark .nav-btn {
+  color: #aeb5c0;
+}
+
+body.dark .nav-btn.active {
+  color: #fff;
+}
+
+body.dark .empty {
+  color: #aeb5c0;
+}
+
+body.dark .cancel-btn {
+  background: #343943;
+  color: white;
+}
+ 
 </style>
 </head>
 
 <body>
 
-<header>개인기록</header>
+<header class="record-header">
+  <div class="record-header-inner">
+
+    <div class="record-title">
+      개인기록
+    </div>
+
+    <button
+      class="record-settings"
+      onclick="toggleSettings()"
+      aria-label="설정">
+      ⚙
+    </button>
+
+    <div id="settingsPanel" class="record-settings-panel">
+
+      <div class="record-theme-row">
+
+        <button id="lightBtn"
+          class="record-theme-btn"
+          onclick="changeTheme('light')">
+          ☀ 밝게
+        </button>
+
+        <button id="darkBtn"
+          class="record-theme-btn"
+          onclick="changeTheme('dark')">
+          🌙 어둡게
+        </button>
+
+      </div>
+
+      <div class="record-font-row">
+
+        <button class="record-font-btn"
+          onclick="changeRecordFont(-10)">
+          −
+        </button>
+
+        <div id="recordFontSize"
+          class="record-font-size">
+          100%
+        </div>
+
+        <button class="record-font-btn"
+          onclick="changeRecordFont(10)">
+          ＋
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+</header>
 
 
 <div class="container">
