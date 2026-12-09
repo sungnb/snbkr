@@ -239,6 +239,66 @@ button:disabled {
   cursor: wait;
 }
 
+ /* 하단 고정 메뉴 */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: space-around;
+  background: white;
+  border-top: 1px solid #dce2e9;
+  padding: 9px 0 calc(9px + env(safe-area-inset-bottom));
+  box-shadow: 0 -2px 8px rgba(0,0,0,.08);
+}
+
+.nav-btn {
+  flex: 1;
+  background: transparent;
+  color: #788491;
+  padding: 7px 0;
+  font-size: 13px;
+}
+
+.nav-btn.active {
+  color: #234563;
+  background: transparent;
+}
+
+.nav-btn span {
+  display: block;
+  font-size: 21px;
+  margin-bottom: 3px;
+}
+
+body {
+  padding-bottom: 85px;
+}
+
+/* 화면 전환 */
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+/* 저장된 기록 박스 */
+.record {
+  background: white;
+  border: 1px solid #e1e6ec;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.04);
+}
+
+.record:first-child {
+  border-top: 1px solid #e1e6ec;
+}
 @media (max-width: 480px) {
   .container {
     padding: 12px;
@@ -257,7 +317,8 @@ button:disabled {
 
 <div class="container">
 
-  <section class="panel">
+  <!-- 기록 화면 -->
+  <section class="panel page active" id="page-record">
 
     <h2 id="formTitle">새 기록 작성</h2>
 
@@ -271,24 +332,120 @@ button:disabled {
       <label for="date">날짜</label>
       <input type="date" id="date" required>
 
-     <label for="content">내용</label>
+      <label for="content">내용</label>
 
-<div class="content-wrap">
+      <div class="content-wrap">
+        <textarea
+          id="content"
+          placeholder="개인 연구 내용을 입력하세요."
+          required></textarea>
 
-  <textarea
-    id="content"
-    placeholder="개인 연구 내용을 입력하세요."
-    required></textarea>
+        <button
+          type="button"
+          id="micBtn"
+          class="mic-btn"
+          aria-label="음성 입력">
+          🎤
+        </button>
+      </div>
+
+      <div class="mic-status" id="micStatus"></div>
+
+      <label for="source">출처</label>
+      <select id="source" required>
+        <option value="">출처 선택</option>
+      </select>
+
+      <button type="submit" class="save-btn" id="saveBtn">
+        저장하기
+      </button>
+
+      <button
+        type="button"
+        class="cancel-btn"
+        id="cancelBtn"
+        style="display:none"
+        onclick="cancelEdit()">
+        수정 취소
+      </button>
+
+    </form>
+
+    <div class="status" id="status"></div>
+
+  </section>
+
+
+  <!-- 저장 화면 -->
+  <section class="panel page" id="page-saved">
+
+    <div class="list-title">
+      <h2>저장된 개인기록</h2>
+      <span class="count" id="savedCount">0개</span>
+    </div>
+
+    <div id="savedList">
+      <div class="empty">기록을 불러오는 중입니다.</div>
+    </div>
+
+  </section>
+
+
+  <!-- 검색 화면 -->
+  <section class="panel page" id="page-search">
+
+    <h2>개인기록 검색</h2>
+
+    <input
+      type="search"
+      class="search"
+      id="search"
+      placeholder="검색어를 입력하세요">
+
+    <div class="list-title">
+      <span class="count" id="searchCount">0개</span>
+    </div>
+
+    <div id="searchList">
+      <div class="empty">검색어를 입력해 주세요.</div>
+    </div>
+
+  </section>
+
+</div>
+
+
+<!-- 하단 고정 메뉴 -->
+<nav class="bottom-nav">
 
   <button
     type="button"
-    id="micBtn"
-    class="mic-btn"
-    aria-label="음성 입력">
-    🎤
+    class="nav-btn active"
+    data-page="record"
+    onclick="showPage('record')">
+    <span>✏️</span>
+    기록
   </button>
 
-</div>
+  <button
+    type="button"
+    class="nav-btn"
+    data-page="saved"
+    onclick="showPage('saved')">
+    <span>📁</span>
+    저장
+  </button>
+
+  <button
+    type="button"
+    class="nav-btn"
+    data-page="search"
+    onclick="showPage('search')">
+    <span>🔍</span>
+    검색
+  </button>
+
+</nav>
 
 <div class="mic-status" id="micStatus"></div>
 
@@ -353,6 +510,41 @@ const API_URL =
 let records = [];
 let editingRow = null;
 let requestRunning = false;
+
+ /* =========================================================
+   하단 메뉴 화면 전환
+========================================================= */
+
+function showPage(pageName) {
+
+  document.querySelectorAll(".page").forEach(function(page) {
+    page.classList.remove("active");
+  });
+
+  document.getElementById("page-" + pageName)
+    .classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(function(button) {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === pageName
+    );
+  });
+
+  if (pageName === "saved") {
+    renderSavedRecords();
+  }
+
+  if (pageName === "search") {
+    renderSearchRecords();
+  }
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+}
 
  /* =========================================================
    음성 입력
@@ -586,8 +778,8 @@ async function loadInitialData() {
 
     records = data.records || [];
 
-    renderRecords();
-
+    renderSavedRecords();
+    renderSearchRecords();
     setStatus("");
 
   } catch (error) {
@@ -725,7 +917,8 @@ async function sendRecord(data, wasEditing) {
 
     records = result.records || [];
 
-    renderRecords();
+    renderSavedRecords();
+    renderSearchRecords();
 
     resetForm();
 
@@ -766,18 +959,62 @@ function wait(ms) {
 
 
 /* =========================================================
-   기록 목록 출력
+   저장된 기록 출력
 ========================================================= */
 
-function renderRecords() {
+function renderSavedRecords() {
 
-  const list = document.getElementById("recordList");
+  const list = document.getElementById("savedList");
+
+  document.getElementById("savedCount").textContent =
+    records.length + "개";
+
+  list.innerHTML = "";
+
+  if (records.length === 0) {
+
+    list.innerHTML =
+      '<div class="empty">저장된 개인기록이 없습니다.</div>';
+
+    return;
+
+  }
+
+  records.forEach(function(item) {
+
+    list.appendChild(createRecordBox(item));
+
+  });
+
+}
+
+
+/* =========================================================
+   검색 결과 출력
+========================================================= */
+
+function renderSearchRecords() {
+
+  const list = document.getElementById("searchList");
 
   const keyword = document
     .getElementById("search")
     .value
     .trim()
     .toLowerCase();
+
+  list.innerHTML = "";
+
+  if (!keyword) {
+
+    document.getElementById("searchCount").textContent = "0개";
+
+    list.innerHTML =
+      '<div class="empty">검색어를 입력해 주세요.</div>';
+
+    return;
+
+  }
 
   const filtered = records.filter(function(item) {
 
@@ -790,15 +1027,13 @@ function renderRecords() {
 
   });
 
-  document.getElementById("count").textContent =
+  document.getElementById("searchCount").textContent =
     filtered.length + "개";
-
-  list.innerHTML = "";
 
   if (filtered.length === 0) {
 
     list.innerHTML =
-      '<div class="empty">등록된 개인기록이 없습니다.</div>';
+      '<div class="empty">검색 결과가 없습니다.</div>';
 
     return;
 
@@ -806,52 +1041,62 @@ function renderRecords() {
 
   filtered.forEach(function(item) {
 
-    const div = document.createElement("div");
-
-    div.className = "record";
-
-    div.innerHTML = `
-
-      <div class="record-top">
-
-        <span class="tag">${escapeHTML(item.category)}</span>
-
-        <span class="record-date">
-          ${escapeHTML(item.date)}
-        </span>
-
-      </div>
-
-      <div class="record-content">
-        ${escapeHTML(item.content)}
-      </div>
-
-      <div class="record-source">
-        출처 : ${escapeHTML(item.source)}
-      </div>
-
-      <div class="record-buttons">
-
-        <button class="edit-btn"
-          onclick="editRecord(${Number(item.row)})">
-          수정
-        </button>
-
-        <button class="delete-btn"
-          onclick="removeRecord(${Number(item.row)})">
-          삭제
-        </button>
-
-      </div>
-
-    `;
-
-    list.appendChild(div);
+    list.appendChild(createRecordBox(item));
 
   });
 
 }
 
+
+/* =========================================================
+   개별 기록 박스 생성
+========================================================= */
+
+function createRecordBox(item) {
+
+  const div = document.createElement("div");
+
+  div.className = "record";
+
+  div.innerHTML = `
+
+    <div class="record-top">
+
+      <span class="tag">${escapeHTML(item.category)}</span>
+
+      <span class="record-date">
+        ${escapeHTML(item.date)}
+      </span>
+
+    </div>
+
+    <div class="record-content">
+      ${escapeHTML(item.content)}
+    </div>
+
+    <div class="record-source">
+      출처 : ${escapeHTML(item.source)}
+    </div>
+
+    <div class="record-buttons">
+
+      <button class="edit-btn"
+        onclick="editRecord(${Number(item.row)})">
+        수정
+      </button>
+
+      <button class="delete-btn"
+        onclick="removeRecord(${Number(item.row)})">
+        삭제
+      </button>
+
+    </div>
+
+  `;
+
+  return div;
+
+}
 
 /* =========================================================
    HTML 문자 처리
@@ -887,6 +1132,8 @@ function editRecord(row) {
   if (!item) return;
 
   editingRow = row;
+
+  showPage("record");
 
   document.getElementById("formTitle").textContent =
     "개인기록 수정";
@@ -985,7 +1232,8 @@ async function removeRecord(row) {
 
     records = result.records || [];
 
-    renderRecords();
+    renderSavedRecords();
+    renderSearchRecords();
 
     if (Number(editingRow) === Number(row)) {
       resetForm();
@@ -1011,7 +1259,7 @@ async function removeRecord(row) {
 ========================================================= */
 
 document.getElementById("search")
-  .addEventListener("input", renderRecords);
+  .addEventListener("input", renderSearchRecords);
 
 
 /* =========================================================
