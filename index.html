@@ -1,1 +1,716 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+ content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 
+<title>개인기록</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #f2f4f7;
+  color: #222;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #18324a;
+  color: white;
+  padding: 20px 16px;
+  text-align: center;
+  font-size: 21px;
+  font-weight: bold;
+}
+
+.container {
+  max-width: 700px;
+  margin: auto;
+  padding: 16px;
+}
+
+.panel {
+  background: white;
+  border-radius: 8px;
+  padding: 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+
+h2 {
+  font-size: 18px;
+  margin: 0 0 18px;
+  color: #18324a;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin: 15px 0 7px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd3dc;
+  border-radius: 5px;
+  font-size: 16px;
+  background: white;
+  color: #222;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #3374A9;
+}
+
+textarea {
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+button {
+  border: none;
+  border-radius: 5px;
+  padding: 13px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.save-btn {
+  width: 100%;
+  background: #234563;
+  color: white;
+  margin-top: 20px;
+}
+
+.cancel-btn {
+  width: 100%;
+  background: #e5e8ed;
+  color: #333;
+  margin-top: 9px;
+}
+
+.status {
+  text-align: center;
+  font-size: 14px;
+  margin-top: 12px;
+  color: #3374A9;
+  min-height: 20px;
+}
+
+.list-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.list-title h2 {
+  margin: 0;
+}
+
+.count {
+  color: #667788;
+  font-size: 13px;
+}
+
+.search {
+  margin-bottom: 14px;
+}
+
+.record {
+  border-top: 1px solid #e5e8ed;
+  padding: 16px 0;
+}
+
+.record:first-child {
+  border-top: none;
+}
+
+.record-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 5px 10px;
+  background: #e8f0f7;
+  color: #234563;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.record-date {
+  color: #777;
+  font-size: 13px;
+}
+
+.record-content {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+}
+
+.record-source {
+  color: #667788;
+  font-size: 13px;
+}
+
+.record-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.edit-btn {
+  background: #e8eef4;
+  color: #234563;
+  padding: 8px 15px;
+}
+
+.delete-btn {
+  background: #f8eaea;
+  color: #b33a3a;
+  padding: 8px 15px;
+}
+
+.empty {
+  text-align: center;
+  color: #888;
+  padding: 30px 10px;
+  font-size: 14px;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 12px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>개인기록</header>
+
+<div class="container">
+
+  <!-- 기록 입력 -->
+
+  <section class="panel">
+
+    <h2 id="formTitle">새 기록 작성</h2>
+
+    <form id="recordForm">
+
+      <label for="category">구분</label>
+      <select id="category" required>
+        <option value="">구분 선택</option>
+      </select>
+
+      <label for="date">날짜</label>
+      <input type="date" id="date" required>
+
+      <label for="content">내용</label>
+      <textarea
+        id="content"
+        placeholder="개인 연구 내용을 입력하세요."
+        required></textarea>
+
+      <label for="source">출처</label>
+      <select id="source" required>
+        <option value="">출처 선택</option>
+      </select>
+
+      <button type="submit" class="save-btn" id="saveBtn">
+        저장하기
+      </button>
+
+      <button type="button"
+        class="cancel-btn"
+        id="cancelBtn"
+        style="display:none"
+        onclick="cancelEdit()">
+        수정 취소
+      </button>
+
+    </form>
+
+    <div class="status" id="status"></div>
+
+  </section>
+
+
+  <!-- 최근 기록 목록 -->
+
+  <section class="panel">
+
+    <div class="list-title">
+      <h2>최근 개인기록</h2>
+      <span class="count" id="count">0개</span>
+    </div>
+
+    <input
+      type="search"
+      class="search"
+      id="search"
+      placeholder="기록 검색">
+
+    <div id="recordList">
+      <div class="empty">기록을 불러오는 중입니다.</div>
+    </div>
+
+  </section>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   기본 변수
+========================================================= */
+
+let records = [];
+let editingRow = null;
+
+
+/* =========================================================
+   초기 실행
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", function() {
+
+  document.getElementById("date").value =
+    getToday();
+
+  loadInitialData();
+
+});
+
+
+/* =========================================================
+   오늘 날짜
+========================================================= */
+
+function getToday() {
+
+  const now = new Date();
+
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+
+/* =========================================================
+   초기 데이터 불러오기
+========================================================= */
+
+function loadInitialData() {
+
+  setStatus("데이터를 불러오는 중입니다.");
+
+  google.script.run
+    .withSuccessHandler(function(data) {
+
+      fillSelect("category", data.categories);
+      fillSelect("source", data.sources);
+
+      records = data.records || [];
+
+      renderRecords();
+
+      setStatus("");
+
+    })
+    .withFailureHandler(showError)
+    .getInitialData();
+
+}
+
+
+/* =========================================================
+   드롭다운 구성
+========================================================= */
+
+function fillSelect(id, items) {
+
+  const select = document.getElementById(id);
+
+  select.innerHTML = "";
+
+  const first = document.createElement("option");
+  first.value = "";
+  first.textContent =
+    id === "category" ? "구분 선택" : "출처 선택";
+
+  select.appendChild(first);
+
+  items.forEach(function(item) {
+
+    const option = document.createElement("option");
+
+    option.value = item;
+    option.textContent = item;
+
+    select.appendChild(option);
+
+  });
+
+}
+
+
+/* =========================================================
+   기록 저장 및 수정
+========================================================= */
+
+document.getElementById("recordForm")
+  .addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const data = {
+
+      category: document.getElementById("category").value,
+      date: document.getElementById("date").value,
+      content: document.getElementById("content").value.trim(),
+      source: document.getElementById("source").value
+
+    };
+
+    if (!data.content) {
+      setStatus("내용을 입력해 주세요.");
+      return;
+    }
+
+    const button = document.getElementById("saveBtn");
+
+    button.disabled = true;
+    button.textContent = "저장 중...";
+
+    const runner = google.script.run
+      .withSuccessHandler(function(result) {
+
+        records = result.records || [];
+
+        renderRecords();
+
+        resetForm();
+
+        setStatus(
+          editingRow === null
+            ? "저장되었습니다."
+            : "수정되었습니다."
+        );
+
+        button.disabled = false;
+        button.textContent = "저장하기";
+
+      })
+      .withFailureHandler(function(error) {
+
+        showError(error);
+
+        button.disabled = false;
+        button.textContent = "저장하기";
+
+      });
+
+    if (editingRow !== null) {
+
+      data.row = editingRow;
+      runner.updateRecord(data);
+
+    } else {
+
+      runner.saveRecord(data);
+
+    }
+
+  });
+
+
+/* =========================================================
+   기록 목록 출력
+========================================================= */
+
+function renderRecords() {
+
+  const list = document.getElementById("recordList");
+
+  const keyword = document
+    .getElementById("search")
+    .value
+    .trim()
+    .toLowerCase();
+
+  const filtered = records.filter(function(item) {
+
+    return [
+      item.category,
+      item.date,
+      item.content,
+      item.source
+    ].join(" ").toLowerCase().includes(keyword);
+
+  });
+
+  document.getElementById("count").textContent =
+    filtered.length + "개";
+
+  list.innerHTML = "";
+
+  if (filtered.length === 0) {
+
+    list.innerHTML =
+      '<div class="empty">등록된 개인기록이 없습니다.</div>';
+
+    return;
+
+  }
+
+  filtered.forEach(function(item) {
+
+    const div = document.createElement("div");
+
+    div.className = "record";
+
+    div.innerHTML = `
+
+      <div class="record-top">
+
+        <span class="tag">${escapeHTML(item.category)}</span>
+
+        <span class="record-date">
+          ${escapeHTML(item.date)}
+        </span>
+
+      </div>
+
+      <div class="record-content">
+        ${escapeHTML(item.content)}
+      </div>
+
+      <div class="record-source">
+        출처 : ${escapeHTML(item.source)}
+      </div>
+
+      <div class="record-buttons">
+
+        <button class="edit-btn"
+          onclick="editRecord(${item.row})">
+          수정
+        </button>
+
+        <button class="delete-btn"
+          onclick="removeRecord(${item.row})">
+          삭제
+        </button>
+
+      </div>
+
+    `;
+
+    list.appendChild(div);
+
+  });
+
+}
+
+
+/* =========================================================
+   HTML 문자 처리
+========================================================= */
+
+function escapeHTML(value) {
+
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+
+    }[char];
+
+  });
+
+}
+
+
+/* =========================================================
+   기록 수정
+========================================================= */
+
+function editRecord(row) {
+
+  const item = records.find(function(record) {
+    return record.row === row;
+  });
+
+  if (!item) return;
+
+  editingRow = row;
+
+  document.getElementById("formTitle").textContent =
+    "개인기록 수정";
+
+  document.getElementById("category").value =
+    item.category;
+
+  document.getElementById("date").value =
+    item.date;
+
+  document.getElementById("content").value =
+    item.content;
+
+  document.getElementById("source").value =
+    item.source;
+
+  document.getElementById("saveBtn").textContent =
+    "수정 저장";
+
+  document.getElementById("cancelBtn").style.display =
+    "block";
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+}
+
+
+/* =========================================================
+   수정 취소
+========================================================= */
+
+function cancelEdit() {
+
+  resetForm();
+
+  setStatus("수정이 취소되었습니다.");
+
+}
+
+
+/* =========================================================
+   입력 화면 초기화
+========================================================= */
+
+function resetForm() {
+
+  editingRow = null;
+
+  document.getElementById("recordForm").reset();
+
+  document.getElementById("date").value =
+    getToday();
+
+  document.getElementById("formTitle").textContent =
+    "새 기록 작성";
+
+  document.getElementById("saveBtn").textContent =
+    "저장하기";
+
+  document.getElementById("cancelBtn").style.display =
+    "none";
+
+}
+
+
+/* =========================================================
+   기록 삭제
+========================================================= */
+
+function removeRecord(row) {
+
+  if (!confirm("이 개인기록을 삭제하시겠습니까?")) {
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+
+      records = result.records || [];
+
+      renderRecords();
+
+      if (editingRow === row) {
+        resetForm();
+      }
+
+      setStatus("삭제되었습니다.");
+
+    })
+    .withFailureHandler(showError)
+    .deleteRecord(row);
+
+}
+
+
+/* =========================================================
+   검색
+========================================================= */
+
+document.getElementById("search")
+  .addEventListener("input", renderRecords);
+
+
+/* =========================================================
+   상태 메시지
+========================================================= */
+
+function setStatus(message) {
+
+  document.getElementById("status").textContent =
+    message;
+
+}
+
+
+function showError(error) {
+
+  setStatus(
+    "오류 : " + (error.message || error)
+  );
+
+}
+
+</script>
+
+</body>
+</html>
