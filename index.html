@@ -78,19 +78,25 @@ h2 {
   color: #18324a;
 }
 
+#formTitle {
+  font-size: 25px;
+}
+
 label {
   display: block;
-  font-size: 14px;
+  font-size: 20px;
   font-weight: bold;
   margin: 15px 0 7px;
 }
 
 input, select, textarea {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 12px;
   border: 1px solid #ccd3dc;
   border-radius: 5px;
-  font-size: 16px;
+  font-size: 20px;
   background: white;
   color: #222;
   outline: none;
@@ -100,6 +106,15 @@ input:focus, select:focus, textarea:focus {
   border-color: #3374A9;
 }
 
+ #date {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+ 
 textarea {
   min-height: 130px;
   resize: vertical;
@@ -125,7 +140,7 @@ textarea {
   border-radius: 50%;
   background: #e8f0f7;
   color: #234563;
-  font-size: 21px;
+  font-size: 25px;
 }
 
 .mic-btn.listening {
@@ -144,7 +159,7 @@ button {
   border: none;
   border-radius: 5px;
   padding: 13px;
-  font-size: 15px;
+  font-size: 25px;
   font-weight: bold;
   cursor: pointer;
 }
@@ -154,6 +169,7 @@ button {
   background: #234563;
   color: white;
   margin-top: 20px;
+  font-size: 25px;
 }
 
 .cancel-btn {
@@ -165,7 +181,7 @@ button {
 
 .status {
   text-align: center;
-  font-size: 14px;
+  font-size: 20px;
   margin-top: 12px;
   color: #3374A9;
   min-height: 20px;
@@ -287,7 +303,7 @@ button:disabled {
   background: transparent;
   color: #788491;
   padding: 7px 0;
-  font-size: 13px;
+  font-size: 18px;
 }
 
 .nav-btn.active {
@@ -297,7 +313,7 @@ button:disabled {
 
 .nav-btn span {
   display: block;
-  font-size: 21px;
+  font-size: 22px;
   margin-bottom: 3px;
 }
 
@@ -372,7 +388,7 @@ body {
 }
 
 .record-title {
-  font-size: 21px;
+  font-size: 30px;
   font-weight: bold;
   text-align: center;
 }
