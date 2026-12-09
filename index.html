@@ -564,7 +564,21 @@ body.dark .cancel-btn {
   background: #343943;
   color: white;
 }
- 
+
+ /* 검색어 강조 표시 */
+.search-highlight {
+  background: #fff176;
+  color: #222;
+  font-weight: bold;
+  border-radius: 3px;
+  padding: 1px 2px;
+}
+
+body.dark .search-highlight {
+  background: #806500;
+  color: #ffffff;
+}
+
 </style>
 </head>
 
@@ -1405,11 +1419,11 @@ function renderSearchRecords() {
 
   }
 
-  filtered.forEach(function(item) {
+ filtered.forEach(function(item) {
 
-    list.appendChild(createRecordBox(item));
+  list.appendChild(createRecordBox(item, keyword));
 
-  });
+});
 
 }
 
@@ -1418,7 +1432,7 @@ function renderSearchRecords() {
    개별 기록 박스 생성
 ========================================================= */
 
-function createRecordBox(item) {
+function createRecordBox(item, keyword = "") {
 
   const div = document.createElement("div");
 
@@ -1441,7 +1455,7 @@ function createRecordBox(item) {
 </div>
 
 <div class="record-content">
-  ${escapeHTML(item.content)}
+  ${highlightSearchText(item.content, keyword || "")}
 </div>
 
     <div class="record-source">
@@ -1488,6 +1502,40 @@ function escapeHTML(value) {
 
 }
 
+/* =========================================================
+   검색어 음영 표시
+========================================================= */
+
+function highlightSearchText(value, keyword) {
+
+  const text = String(value ?? "");
+
+  if (!keyword) {
+    return escapeHTML(text);
+  }
+
+  const escapedKeyword = keyword.replace(
+    /[.*+?^${}()|[\]\\]/g,
+    "\\$&"
+  );
+
+  const regex = new RegExp(
+    "(" + escapedKeyword + ")",
+    "gi"
+  );
+
+  return text.split(regex).map(function(part, index) {
+
+    if (index % 2 === 1) {
+      return '<mark class="search-highlight">' +
+        escapeHTML(part) +
+        '</mark>';
+    }
+
+    return escapeHTML(part);
+
+  }).join("");
+}
 
 /* =========================================================
    기록 수정 화면
