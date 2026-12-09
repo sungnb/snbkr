@@ -315,6 +315,7 @@ body {
 
 <header>개인기록</header>
 
+
 <div class="container">
 
   <!-- 기록 화면 -->
@@ -327,6 +328,11 @@ body {
       <label for="category">구분</label>
       <select id="category" required>
         <option value="">구분 선택</option>
+      </select>
+
+      <label for="source">출처</label>
+      <select id="source" required>
+        <option value="">출처 선택</option>
       </select>
 
       <label for="date">날짜</label>
@@ -348,9 +354,21 @@ body {
           🎤
         </button>
       </div>
-     
-<script>
 
+      <div class="mic-status" id="micStatus"></div>
+
+      <button type="submit" class="save-btn" id="saveBtn">
+        저장하기
+      </button>
+
+      <button
+        type="button"
+        class="cancel-btn"
+        id="cancelBtn"
+        style="display:none"
+        onclick="cancelEdit()">
+        수정 취소
+      </button>
 
     </form>
 
@@ -373,6 +391,64 @@ body {
 
   </section>
 
+
+  <!-- 검색 화면 -->
+  <section class="panel page" id="page-search">
+
+    <h2>개인기록 검색</h2>
+
+    <input
+      type="search"
+      class="search"
+      id="search"
+      placeholder="검색어를 입력하세요">
+
+    <div class="list-title">
+      <span class="count" id="searchCount">0개</span>
+    </div>
+
+    <div id="searchList">
+      <div class="empty">검색어를 입력해 주세요.</div>
+    </div>
+
+  </section>
+
+</div>
+
+
+<!-- 하단 고정 메뉴 -->
+<nav class="bottom-nav">
+
+  <button
+    type="button"
+    class="nav-btn active"
+    data-page="record"
+    onclick="showPage('record')">
+    <span>✏️</span>
+    기록
+  </button>
+
+  <button
+    type="button"
+    class="nav-btn"
+    data-page="saved"
+    onclick="showPage('saved')">
+    <span>📁</span>
+    저장
+  </button>
+
+  <button
+    type="button"
+    class="nav-btn"
+    data-page="search"
+    onclick="showPage('search')">
+    <span>🔍</span>
+    검색
+  </button>
+
+</nav>
+
+<script>
 
   <!-- 검색 화면 -->
   <section class="panel page" id="page-search">
