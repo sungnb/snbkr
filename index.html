@@ -282,10 +282,20 @@ body.dark .record-topic {
   padding: 8px 15px;
 }
  
-.copy-btn {
-  background: #eaf3e9;
-  color: #34733a;
-  padding: 8px 5px;
+.copy-btn.copy-flash {
+  animation: copyButtonFlash 0.8s ease;
+}
+
+@keyframes copyButtonFlash {
+  0%, 50%, 100% {
+    background: #eaf3e9;
+    color: #34733a;
+  }
+
+  25%, 75% {
+    background: #34733a;
+    color: white;
+  }
 }
 
 .record-buttons button {
@@ -1480,10 +1490,10 @@ function createRecordBox(item, keyword = "", showCopy = false) {
   </button>
 
   ${showCopy ? `
-    <button class="copy-btn"
-      onclick="copyRecord(${Number(item.row)})">
-      복사
-    </button>
+   <button class="copy-btn"
+  onclick="copyRecord(${Number(item.row)}, this)">
+  복사
+</button>
   ` : ""}
 
   <button class="delete-btn"
@@ -1638,8 +1648,8 @@ function resetForm() {
 
 }
 
-async function copyRecord(row) {
-
+async function copyRecord(row, button) {
+ 
   const item = records.find(function(record) {
     return Number(record.row) === Number(row);
   });
@@ -1650,9 +1660,17 @@ const text = item.content || "";
 
   try {
 
-    await navigator.clipboard.writeText(text);
+   await navigator.clipboard.writeText(text);
 
-    setStatus("기록을 복사했습니다.");
+button.classList.remove("copy-flash");
+void button.offsetWidth;
+button.classList.add("copy-flash");
+
+setTimeout(function() {
+  button.classList.remove("copy-flash");
+}, 800);
+
+setStatus("기록을 복사했습니다.");
 
   } catch (error) {
 
