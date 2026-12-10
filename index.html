@@ -1597,6 +1597,7 @@ date: document.getElementById("date").value,
    저장 / 수정 실행
 ========================================================= */
 
+
 async function sendRecord(data, wasEditing) {
 
   requestRunning = true;
@@ -1612,9 +1613,47 @@ async function sendRecord(data, wasEditing) {
 
     await postData(data);
 
-    const result = await jsonpRequest(API_URL);
+    const result = await jsonpRequest(
+      API_URL + "?action=lastRow"
+    );
 
-    records = result.records || [];
+    const parts = data.date.split("-");
+    const year = Number(parts[0]);
+    const month = Number(parts[1]);
+    const day = Number(parts[2]);
+
+    const dateObject = new Date(year, month - 1, day);
+    const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+
+    const record = {
+      row: wasEditing ? Number(data.row) : Number(result.lastRow),
+      category: data.category,
+      date: `${year}. ${month}. ${day} (${weekdays[dateObject.getDay()]})`,
+      dateSort: `${year}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}`,
+      topic: data.topic,
+      content: data.content,
+      source: data.source
+    };
+
+    if (wasEditing) {
+
+      const index = records.findIndex(function(item) {
+        return Number(item.row) === Number(data.row);
+      });
+
+      if (index !== -1) {
+        records[index] = record;
+      }
+
+    } else {
+
+      records.push(record);
+
+    }
+
+    records.sort(function(a, b) {
+      return String(b.dateSort).localeCompare(String(a.dateSort));
+    });
 
     renderSavedRecords();
     renderSearchRecords();
@@ -1623,8 +1662,8 @@ async function sendRecord(data, wasEditing) {
 
     setStatus(
       wasEditing
-        ? "수정이 완료되었습니다."
-        : "저장이 완료되었습니다."
+        ? "수정 요청을 완료했습니다."
+        : "저장 요청을 완료했습니다."
     );
 
   } catch (error) {
@@ -1636,7 +1675,6 @@ async function sendRecord(data, wasEditing) {
     requestRunning = false;
 
     button.disabled = false;
-
     button.textContent = "저장하기";
 
   }
