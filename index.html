@@ -2009,6 +2009,44 @@ function showError(error) {
   );
 
 }
+ /* =================================
+   휴대폰 좌우 8px 정렬 최종 보정
+   글자 크기 확대 시에도 좌우 고정
+================================= */
+
+@media (max-width: 600px) {
+
+  .container {
+    width: calc(100% / var(--record-scale)) !important;
+
+    padding-left: calc(8px / var(--record-scale)) !important;
+    padding-right: calc(8px / var(--record-scale)) !important;
+
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .container > .panel {
+    width: 100% !important;
+    max-width: 100% !important;
+
+    padding: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+
+    box-sizing: border-box !important;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+}
  
 </script>
 
