@@ -59,19 +59,22 @@ header {
 }
 
 .container {
-  max-width: 700px;
-  margin: auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
   padding: 8px;
 }
 
 .panel {
+  width: 100%;
   background: white;
   border: 5px solid #18324a;
   border-radius: 8px;
   padding: 18px;
-  margin-bottom: 18px;
+  margin: 0 0 18px 0;
   box-shadow: 0 2px 8px rgba(0,0,0,.06);
 }
+ 
 h2 {
   font-size: 18px;
   margin: 0 0 18px;
@@ -392,12 +395,14 @@ body {
 .record:first-child {
   border-top: 1px solid #e1e6ec;
 }
+ 
 @media (max-width: 480px) {
   .container {
     padding: 8px;
   }
 
   .panel {
+    width: 100%;
     padding: 15px;
   }
 }
