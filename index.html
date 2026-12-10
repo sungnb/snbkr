@@ -264,6 +264,12 @@ body.dark .record-topic {
   font-size: 15px;
 }
 
+.record-source a {
+  color: #2876b9;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
 .record-buttons {
   display: flex;
   gap: 8px;
@@ -1479,8 +1485,17 @@ function createRecordBox(item, keyword = "", showCopy = false) {
 </div>
 
     <div class="record-source">
-      출처 : ${escapeHTML(item.source)}
-    </div>
+  출처 :
+  ${
+    /^https?:\/\//i.test(String(item.source || ""))
+      ? `<a href="${escapeHTML(item.source)}"
+           target="_blank"
+           rel="noopener noreferrer">
+           ${escapeHTML(item.source)}
+         </a>`
+      : escapeHTML(item.source)
+  }
+</div>
 
    <div class="record-buttons">
 
