@@ -1644,19 +1644,6 @@ async function sendRecord(data, wasEditing) {
 }
 
 /* =========================================================
-   잠시 기다리기
-========================================================= */
-
-function wait(ms) {
-
-  return new Promise(function(resolve) {
-    setTimeout(resolve, ms);
-  });
-
-}
-
-
-/* =========================================================
    저장된 기록 출력
 ========================================================= */
 
@@ -2013,8 +2000,6 @@ async function removeRecord(row) {
 
     });
 
-    await wait(1200);
-
     const result = await jsonpRequest(API_URL);
 
     records = result.records || [];
@@ -2039,7 +2024,6 @@ async function removeRecord(row) {
   }
 
 }
-
 
 /* =========================================================
    검색
