@@ -281,7 +281,17 @@ body.dark .record-topic {
   color: #b33a3a;
   padding: 8px 15px;
 }
+ 
+.copy-btn {
+  background: #eaf3e9;
+  color: #34733a;
+  padding: 8px 5px;
+}
 
+.record-buttons button {
+  flex: 1;
+  min-width: 0;
+}
 .empty {
   text-align: center;
   color: #888;
@@ -1361,7 +1371,7 @@ function renderSavedRecords() {
 
   records.forEach(function(item) {
 
-    list.appendChild(createRecordBox(item));
+  list.appendChild(createRecordBox(item, "", true));
 
   });
 
@@ -1432,7 +1442,7 @@ function renderSearchRecords() {
    개별 기록 박스 생성
 ========================================================= */
 
-function createRecordBox(item, keyword = "") {
+function createRecordBox(item, keyword = "", showCopy = false) {
 
   const div = document.createElement("div");
 
@@ -1462,19 +1472,26 @@ function createRecordBox(item, keyword = "") {
       출처 : ${escapeHTML(item.source)}
     </div>
 
-    <div class="record-buttons">
+   <div class="record-buttons">
 
-      <button class="edit-btn"
-        onclick="editRecord(${Number(item.row)})">
-        수정
-      </button>
+  <button class="edit-btn"
+    onclick="editRecord(${Number(item.row)})">
+    수정
+  </button>
 
-      <button class="delete-btn"
-        onclick="removeRecord(${Number(item.row)})">
-        삭제
-      </button>
+  ${showCopy ? `
+    <button class="copy-btn"
+      onclick="copyRecord(${Number(item.row)})">
+      복사
+    </button>
+  ` : ""}
 
-    </div>
+  <button class="delete-btn"
+    onclick="removeRecord(${Number(item.row)})">
+    삭제
+  </button>
+
+</div>
 
   `;
 
@@ -1621,7 +1638,36 @@ function resetForm() {
 
 }
 
+async function copyRecord(row) {
 
+  const item = records.find(function(record) {
+    return Number(record.row) === Number(row);
+  });
+
+  if (!item) return;
+
+  const text = [
+    "구분 : " + item.category,
+    "날짜 : " + item.date,
+    "주제 : " + (item.topic || ""),
+    "내용 : " + item.content,
+    "출처 : " + item.source
+  ].join("\n\n");
+
+  try {
+
+    await navigator.clipboard.writeText(text);
+
+    setStatus("기록을 복사했습니다.");
+
+  } catch (error) {
+
+    setStatus("복사에 실패했습니다.");
+
+  }
+
+}
+ 
 /* =========================================================
    기록 삭제
 ========================================================= */
