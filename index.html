@@ -1558,7 +1558,9 @@ document.getElementById("recordForm")
   const data = {
 
   category: document.getElementById("category").value,
-  date: document.getElementById("date").value,
+ date: window.matchMedia("(max-width: 600px)").matches
+  ? getToday()
+  : document.getElementById("date").value,
   topic: document.getElementById("topic").value.trim(),
   content: document.getElementById("content").value.trim(),
   source: document.getElementById("source").value
@@ -2063,7 +2065,13 @@ function showError(error) {
 
 }
 
-
+/* 휴대폰에서는 날짜 입력란 숨기기 */
+@media (max-width: 600px) {
+  #page-record label[for="date"],
+  #page-record #date {
+    display: none !important;
+  }
+}
  
 </script>
 
