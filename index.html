@@ -1646,13 +1646,7 @@ async function copyRecord(row) {
 
   if (!item) return;
 
-  const text = [
-    "구분 : " + item.category,
-    "날짜 : " + item.date,
-    "주제 : " + (item.topic || ""),
-    "내용 : " + item.content,
-    "출처 : " + item.source
-  ].join("\n\n");
+const text = item.content || "";
 
   try {
 
