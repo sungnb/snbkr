@@ -67,12 +67,12 @@ header {
 
 .panel {
   width: 100%;
-  background: white;
-  border: 5px solid #18324a;
-  border-radius: 8px;
-  padding: 18px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
   margin: 0 0 18px 0;
-  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  box-shadow: none;
 }
  
 h2 {
@@ -98,8 +98,8 @@ input, select, textarea {
   max-width: 100%;
   min-width: 0;
   padding: 12px;
-  border: 1px solid #ccd3dc;
-  border-radius: 5px;
+  border: 5px solid #18324a;
+  border-radius: 8px;
   font-size: 16px;
   background: white;
   color: #222;
@@ -382,10 +382,11 @@ body {
   display: block;
 }
 
-/* 저장된 기록 박스 */
+/* 저장 및 검색 결과 개별 박스 */
 .record {
+  width: 100%;
   background: white;
-  border: 1px solid #e1e6ec;
+  border: 5px solid #18324a;
   border-radius: 8px;
   padding: 15px;
   margin-bottom: 12px;
@@ -393,7 +394,7 @@ body {
 }
 
 .record:first-child {
-  border-top: 1px solid #e1e6ec;
+  border-top: 5px solid #18324a;
 }
  
 @media (max-width: 480px) {
@@ -567,9 +568,10 @@ body.dark {
 }
 
 body.dark .panel {
-  background: #1b1f27;
+  background: transparent;
   color: #f2f4f7;
-  border-color: #3374a9;
+  border: none;
+  box-shadow: none;
 }
 
 /* 어두운 화면에서 항목 이름 색상 */
@@ -586,12 +588,12 @@ body.dark select,
 body.dark textarea {
   background: #20252e;
   color: #f2f4f7;
-  border-color: #3a404b;
+  border: 5px solid #3374a9;
 }
 
 body.dark .record {
   background: #1b1f27;
-  border-color: #303641;
+  border: 5px solid #3374a9;
 }
 
 body.dark .record-content {
