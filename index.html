@@ -792,15 +792,6 @@ body:not(.dark) .record {
 
 @media (max-width: 600px) {
 
-  #page-record #formTitle {
-    position: sticky;
-    top: calc(62px / var(--record-scale));
-    z-index: 1500;
-    background: #f2f4f7;
-    padding: 8px 0;
-    margin: 0 0 10px;
-  }
-
   body.dark #page-record #formTitle {
     background: #0f1115;
   }
@@ -887,8 +878,6 @@ body:not(.dark) .record {
 
   <!-- 기록 화면 -->
   <section class="panel page active" id="page-record">
-
-    <h2 id="formTitle">새 기록 작성</h2>
 
     <form id="recordForm">
 
