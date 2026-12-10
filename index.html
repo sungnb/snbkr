@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport"
- content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+ content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
 
 <title>개인기록</title>
 
@@ -1957,6 +1957,49 @@ function showError(error) {
 
 }
 
+/* =================================
+   휴대폰 기록 화면 상단 제목 고정
+================================= */
+
+@media (max-width: 600px) {
+
+  #page-record #formTitle {
+    position: sticky;
+    top: calc(62px / var(--record-scale));
+    z-index: 1500;
+
+    background: #f2f4f7;
+    padding: 8px 0;
+    margin: 0 0 10px;
+
+  }
+
+  body.dark #page-record #formTitle {
+    background: #0f1115;
+  }
+
+  /* 위아래 스크롤은 허용하고 확대는 방지 */
+  body {
+    touch-action: pan-y;
+  }
+
+}
+
+ /* 날짜와 출처 입력란 크기 통일 */
+
+@media (max-width: 600px) {
+
+  #source,
+  #date {
+    width: 100%;
+    height: 50px;
+    padding: 8px 12px;
+    font-size: 16px;
+    box-sizing: border-box;
+  }
+
+}
+ 
 </script>
 
 </body>
