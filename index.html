@@ -800,14 +800,32 @@ body:not(.dark) .record {
     touch-action: pan-y;
   }
 
-  /* 날짜와 출처 입력란 크기 통일 */
   #source,
   #date {
     width: 100%;
-    height: 50px;
-    padding: 8px 12px;
-    font-size: 16px;
+    min-width: 0;
+    max-width: 100%;
     box-sizing: border-box;
+  }
+}
+
+/* 날짜와 출처 입력란 크기 통일 */
+
+@media (max-width: 600px) {
+
+  #source,
+  #date {
+    display: block;
+    width: 100% !important;
+    height: 50px !important;
+    min-height: 50px;
+    max-height: 50px;
+    padding: 8px 12px !important;
+    font-size: 16px;
+    line-height: normal;
+    box-sizing: border-box;
+    border: 5px solid #66839d;
+    border-radius: 8px;
   }
 
 }
