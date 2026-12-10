@@ -865,34 +865,6 @@ body:not(.dark) .record {
   }
 
 }
- /* 날짜 입력란 오른쪽 넘침 방지 */
-
-@media (max-width: 600px) {
-
-  #page-record form {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    box-sizing: border-box !important;
-  }
-
-  #page-record #date {
-    display: block !important;
-
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-
-    padding-left: 8px !important;
-    padding-right: 8px !important;
-
-    box-sizing: border-box !important;
-  }
-
-}
  
 </style>
 </head>
@@ -1558,9 +1530,7 @@ document.getElementById("recordForm")
   const data = {
 
   category: document.getElementById("category").value,
- date: window.matchMedia("(max-width: 600px)").matches
-  ? getToday()
-  : document.getElementById("date").value,
+date: document.getElementById("date").value,
   topic: document.getElementById("topic").value.trim(),
   content: document.getElementById("content").value.trim(),
   source: document.getElementById("source").value
@@ -2063,14 +2033,6 @@ function showError(error) {
     "오류 : " + (error.message || error)
   );
 
-}
-
-/* 휴대폰에서는 날짜 입력란 숨기기 */
-@media (max-width: 600px) {
-  #page-record label[for="date"],
-  #page-record #date {
-    display: none !important;
-  }
 }
  
 </script>
