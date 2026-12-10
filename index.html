@@ -809,23 +809,34 @@ body:not(.dark) .record {
   }
 }
 
-/* 날짜와 출처 입력란 크기 통일 */
+/* 날짜 입력란 크기 및 위치 수정 */
 
 @media (max-width: 600px) {
 
-  #source,
   #date {
     display: block;
     width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+
     height: 50px !important;
     min-height: 50px;
     max-height: 50px;
+
     padding: 8px 12px !important;
+
+    box-sizing: border-box;
     font-size: 16px;
     line-height: normal;
-    box-sizing: border-box;
-    border: 5px solid #66839d;
+
+    text-align: left;
     border-radius: 8px;
+  }
+
+  /* 휴대폰 날짜 표시 위치 */
+  #date::-webkit-date-and-time-value {
+    text-align: left;
+    margin: 0;
   }
 
 }
