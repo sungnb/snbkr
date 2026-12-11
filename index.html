@@ -965,12 +965,17 @@ body:not(.dark) .record {
 
 <div class="container">
 
+
   <!-- 기록 화면 -->
   <section class="panel page active" id="page-record">
 
-     <form id="recordForm">
+    <form id="recordForm">
 
-      <h2 id="formTitle">새 기록 작성</h2>
+      <h2 id="formTitle" style="display:none">새 기록 작성</h2>
+
+      <label for="date">날짜</label>
+      <input type="date" id="date" required>
+
       <label for="category">구분</label>
       <select id="category" required>
         <option value="">구분 선택</option>
@@ -981,17 +986,14 @@ body:not(.dark) .record {
         <option value="">출처 선택</option>
       </select>
 
-    <label for="date">날짜</label>
-<input type="date" id="date" required>
+      <label for="topic">주제</label>
+      <input
+        type="text"
+        id="topic"
+        placeholder="주제를 입력하세요."
+        required>
 
-<label for="topic">주제</label>
-<input
-  type="text"
-  id="topic"
-  placeholder="주제를 입력하세요."
-  required>
-
-<label for="content">내용</label>
+      <label for="content">내용</label>
 
       <div class="content-wrap">
         <textarea
@@ -1043,7 +1045,6 @@ body:not(.dark) .record {
     </div>
 
   </section>
-
 
   <!-- 검색 화면 -->
   <section class="panel page" id="page-search">
