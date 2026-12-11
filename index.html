@@ -861,30 +861,29 @@ body:not(.dark) .record {
 @media (max-width: 600px) {
 
   /* 모든 입력란 크기 통일 */
-  .container > .panel input,
+   .container > .panel input,
   .container > .panel select,
   .container > .panel textarea {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
-    height: 50px !important;
-    padding: 16px !important;
+    height: 49px !important;
+    padding: 12px !important;
     box-sizing: border-box !important;
     border-radius: 8px !important;
-    font-size: 16px !important;
+    font-size: 14px !important;
   }
 
   /* 날짜 버튼 높이 및 표시 방식 통일 */
-  .container > .panel input[type="date"] {
+   .container > .panel input[type="date"] {
     display: block !important;
-    height: 50px !important;
-    min-height: 50px !important;
-    max-height: 50px !important;
-    display: flex !important;
-    align-items: center !important;
+    height: 49px !important;
+    min-height: 49px !important;
+    max-height: 49px !important;
     line-height: normal !important;
-    padding: 0 12px !important;
-    box-sizing: border-box !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    padding: 12px !important;
   }
 
   /* 내용 입력란은 기존 높이 유지 */
