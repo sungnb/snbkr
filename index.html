@@ -976,15 +976,25 @@ body:not(.dark) .record {
       <label for="date">날짜</label>
       <input type="date" id="date" required>
 
-      <label for="category">구분</label>
-      <select id="category" required>
-        <option value="">구분 선택</option>
-      </select>
+     <label for="category">구분</label>
+<input
+  type="text"
+  id="category"
+  list="categoryList"
+  placeholder="구분을 선택하거나 직접 입력하세요."
+  required>
+
+<datalist id="categoryList"></datalist>
 
       <label for="source">출처</label>
-      <select id="source" required>
-        <option value="">출처 선택</option>
-      </select>
+<input
+  type="text"
+  id="source"
+  list="sourceList"
+  placeholder="출처를 선택하거나 직접 입력하세요."
+  required>
+
+<datalist id="sourceList"></datalist>
 
       <label for="topic">주제</label>
       <input
@@ -1510,32 +1520,23 @@ setStatus("");
 
 function fillSelect(id, items) {
 
-  const select = document.getElementById(id);
+  const list = document.getElementById(
+    id === "category" ? "categoryList" : "sourceList"
+  );
 
-  select.innerHTML = "";
-
-  const first = document.createElement("option");
-
-  first.value = "";
-
-  first.textContent =
-    id === "category" ? "구분 선택" : "출처 선택";
-
-  select.appendChild(first);
+  list.innerHTML = "";
 
   items.forEach(function(item) {
 
     const option = document.createElement("option");
 
     option.value = item;
-    option.textContent = item;
 
-    select.appendChild(option);
+    list.appendChild(option);
 
   });
 
 }
-
 
 /* =========================================================
    POST 요청
