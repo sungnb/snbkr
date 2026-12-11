@@ -357,7 +357,7 @@ button:disabled {
   cursor: wait;
 }
 
-/* 하단 고정 메뉴 */
+/* 하단 고정 메뉴 - 순회 방문 계획표와 동일한 형태 */
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -366,41 +366,46 @@ button:disabled {
   z-index: 1000;
 
   display: flex;
-  justify-content: space-around;
+  width: 100%;
+  height: 60px;
 
   background: #18324a;
   border-top: 1px solid #29465f;
 
-  padding: 9px 0 calc(9px + env(safe-area-inset-bottom));
-
-  box-shadow: 0 -2px 8px rgba(0,0,0,.12);
+  padding: 0;
+  box-shadow: none;
 }
 
 .nav-btn {
   flex: 1;
+  height: 60px;
 
   background: transparent;
-  color: #c4d0dc;
+  color: white;
 
-  padding: 7px 0;
-  margin: 0 5px;
+  padding: 0;
+  margin: 0;
 
-  border-radius: 8px;
+  border-radius: 0;
+  border-right: 1px solid #526a80;
+
   font-size: 18px;
+  font-weight: bold;
+}
 
-  transition: background .2s, color .2s;
+.nav-btn:last-child {
+  border-right: none;
 }
 
 .nav-btn.active {
-  color: #ffffff;
-  background: #3374a9;
+  color: white;
+  background: #385a78;
 }
 
 .nav-btn span {
-  display: block;
-  font-size: 22px;
-  margin-bottom: 3px;
+  display: none;
 }
+ 
 body {
   padding-top: 65px;
   padding-bottom: 85px;
