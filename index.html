@@ -1924,8 +1924,8 @@ function editRecord(row) {
   document.getElementById("formTitle").textContent =
     "개인기록 수정";
 
-  document.getElementById("category").value =
-    item.category;
+ document.getElementById("category").value =
+  String(item.category ?? "");
 
 document.getElementById("date").value =
   String(item.date).match(/\d{4}\D+(\d{1,2})\D+(\d{1,2})/)
@@ -1946,8 +1946,8 @@ document.getElementById("topic").value =
 document.getElementById("content").value =
   item.content;
 
-  document.getElementById("source").value =
-    item.source;
+ document.getElementById("source").value =
+  String(item.source ?? "");
 
   document.getElementById("saveBtn").textContent =
     "수정 저장";
