@@ -1479,12 +1479,19 @@ async function loadInitialData() {
     fillSelect("category", data.categories);
     fillSelect("source", data.sources);
 
-    records = data.records || [];
+   records = data.records || [];
 
-    renderSavedRecords();
-    renderSearchRecords();
-    setStatus("");
+// 날짜가 최근인 기록부터 정렬
+records.sort(function(a, b) {
+  return String(b.dateSort || "").localeCompare(
+    String(a.dateSort || "")
+  );
+});
 
+renderSavedRecords();
+renderSearchRecords();
+setStatus("");
+   
   } catch (error) {
 
     showError(error);
