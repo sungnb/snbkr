@@ -524,7 +524,7 @@ body {
 }
 
 /* =========================
-   설정 창
+   설정 창 - 밝은 화면
 ========================= */
 
 .record-settings-panel {
@@ -539,11 +539,11 @@ body {
 
   z-index: 2100;
 
-  background: #20242d;
-  border: 1px solid #3a404b;
+  background: #ffffff;
+  border: 1px solid #d5dce5;
   border-radius: 16px;
 
-  box-shadow: 0 14px 35px rgba(0,0,0,.4);
+  box-shadow: 0 14px 35px rgba(0,0,0,.2);
 }
 
 .record-settings-panel.show {
@@ -561,10 +561,10 @@ body {
 .record-font-btn,
 .record-font-size {
   height: 42px;
-  border: 1px solid #363c47;
+  border: 1px solid #d5dce5;
   border-radius: 11px;
-  background: #171b22;
-  color: white;
+  background: #f1f3f6;
+  color: #26384a;
   font-weight: bold;
 }
 
@@ -574,7 +574,8 @@ body {
 
 .record-theme-btn.active {
   border-color: #8d7cf5;
-  background: #302b50;
+  background: #e8e2ff;
+  color: #35276d;
 }
 
 .record-font-row {
@@ -592,6 +593,29 @@ body {
   align-items: center;
   justify-content: center;
   font-size: 15px;
+}
+
+/* =========================
+   어두운 화면 설정 창
+========================= */
+
+body.dark .record-settings-panel {
+  background: #20242d;
+  border-color: #3a404b;
+}
+
+body.dark .record-theme-btn,
+body.dark .record-font-btn,
+body.dark .record-font-size {
+  background: #171b22;
+  border-color: #363c47;
+  color: white;
+}
+
+body.dark .record-theme-btn.active {
+  border-color: #8d7cf5;
+  background: #302b50;
+  color: white;
 }
 
 /* =========================
